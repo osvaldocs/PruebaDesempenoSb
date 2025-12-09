@@ -15,9 +15,17 @@ public class RiskEvaluationJpaAdapter implements RiskEvaluationRepositoryPort {
     private final RiskEvaluationJpaRepository jpaRepository;
     private final RiskEvaluationMapper mapper;
 
-    @Override
+        @Override
     public RiskEvaluation save(RiskEvaluation evaluation) {
         RiskEvaluationEntity entity = mapper.toEntity(evaluation);
+        
+        if (evaluation.getApplicationId() != null) {
+            com.coopcredit.credit.infrastructure.adapter.jpa.entity.CreditApplicationEntity appEntity = 
+                new com.coopcredit.credit.infrastructure.adapter.jpa.entity.CreditApplicationEntity();
+            appEntity.setId(evaluation.getApplicationId());
+            entity.setApplication(appEntity);
+        }
+        
         RiskEvaluationEntity saved = jpaRepository.save(entity);
         return mapper.toDomain(saved);
     }
